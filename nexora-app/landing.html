@@ -1,0 +1,1278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEXORA — Your AI Life Operating System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #050508;
+      --bg2: #0a0a10;
+      --surface: #0f0f18;
+      --surface2: #161622;
+      --border: rgba(255,255,255,0.07);
+      --border2: rgba(255,255,255,0.12);
+      --text: #f0f0f8;
+      --text2: #8888aa;
+      --text3: #555570;
+      --accent: #7c6fff;
+      --accent2: #a78bfa;
+      --gold: #f5c842;
+      --green: #34d399;
+      --pink: #f472b6;
+      --orange: #fb923c;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* NOISE OVERLAY */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.4;
+    }
+
+    /* NAV */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      padding: 0 40px;
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: rgba(5, 5, 8, 0.85);
+      backdrop-filter: blur(24px);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Syne', sans-serif;
+      font-weight: 800;
+      font-size: 22px;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.5px;
+    }
+
+    .logo-mark {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 16px;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 32px;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: var(--text2);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover { color: var(--text); }
+
+    .nav-cta {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      font-family: 'DM Sans', sans-serif;
+      border: none;
+    }
+
+    .btn-ghost {
+      color: var(--text2);
+      background: transparent;
+    }
+
+    .btn-ghost:hover { color: var(--text); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #8b7fff;
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(124, 111, 255, 0.35);
+    }
+
+    .btn-large {
+      padding: 16px 32px;
+      font-size: 16px;
+      border-radius: 14px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f5c842, #f59e0b);
+      color: #1a1000;
+      font-weight: 600;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 32px rgba(245, 200, 66, 0.35);
+    }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 100px 24px 80px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Gradient orbs */
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    .orb-1 {
+      width: 600px;
+      height: 600px;
+      background: var(--accent);
+      top: -200px;
+      left: -200px;
+      animation-delay: 0s;
+    }
+
+    .orb-2 {
+      width: 500px;
+      height: 500px;
+      background: var(--pink);
+      top: -100px;
+      right: -150px;
+      animation-delay: 3s;
+    }
+
+    .orb-3 {
+      width: 400px;
+      height: 400px;
+      background: var(--gold);
+      bottom: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation-delay: 6s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-30px) scale(1.05); }
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px 6px 8px;
+      background: rgba(124, 111, 255, 0.12);
+      border: 1px solid rgba(124, 111, 255, 0.3);
+      border-radius: 100px;
+      font-size: 13px;
+      color: var(--accent2);
+      margin-bottom: 32px;
+      animation: fadeUp 0.6s ease both;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      background: var(--green);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--green);
+      animation: pulse 2s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; box-shadow: 0 0 8px var(--green); }
+      50% { opacity: 0.5; box-shadow: 0 0 16px var(--green); }
+    }
+
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(48px, 8vw, 96px);
+      font-weight: 800;
+      line-height: 1.0;
+      letter-spacing: -3px;
+      margin-bottom: 24px;
+      animation: fadeUp 0.7s 0.1s ease both;
+    }
+
+    .gradient-text {
+      background: linear-gradient(135deg, var(--accent2), var(--pink), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: clamp(16px, 2.5vw, 22px);
+      color: var(--text2);
+      max-width: 600px;
+      line-height: 1.6;
+      margin-bottom: 48px;
+      font-weight: 300;
+      animation: fadeUp 0.7s 0.2s ease both;
+    }
+
+    .hero-cta {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      flex-wrap: wrap;
+      justify-content: center;
+      animation: fadeUp 0.7s 0.3s ease both;
+    }
+
+    .hero-note {
+      font-size: 13px;
+      color: var(--text3);
+      margin-top: 20px;
+      animation: fadeUp 0.7s 0.4s ease both;
+    }
+
+    /* SOCIAL PROOF STRIP */
+    .social-proof {
+      margin-top: 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      animation: fadeUp 0.7s 0.5s ease both;
+    }
+
+    .social-proof-label {
+      font-size: 12px;
+      color: var(--text3);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .avatars {
+      display: flex;
+      align-items: center;
+      gap: -8px;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 2px solid var(--bg);
+      margin-left: -8px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--surface), var(--surface2));
+    }
+
+    .social-count {
+      margin-left: 12px;
+      font-size: 14px;
+      color: var(--text2);
+    }
+
+    .social-count strong { color: var(--text); }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* FEATURE BENTO GRID */
+    section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 80px 24px;
+    }
+
+    .section-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+      margin-bottom: 12px;
+      display: block;
+    }
+
+    .section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(32px, 4vw, 52px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 16px;
+    }
+
+    .section-sub {
+      font-size: 18px;
+      color: var(--text2);
+      max-width: 500px;
+      line-height: 1.6;
+      font-weight: 300;
+      margin-bottom: 60px;
+    }
+
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      grid-template-rows: auto;
+      gap: 16px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s ease;
+      cursor: pointer;
+    }
+
+    .bento-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-4px);
+      box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+    }
+
+    .bento-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.02), transparent);
+      pointer-events: none;
+    }
+
+    .bento-large { grid-column: span 2; }
+    .bento-tall { grid-row: span 2; }
+
+    .card-icon {
+      font-size: 36px;
+      margin-bottom: 20px;
+      display: block;
+    }
+
+    .card-tag {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .tag-green { background: rgba(52,211,153,0.15); color: var(--green); }
+    .tag-purple { background: rgba(124,111,255,0.15); color: var(--accent2); }
+    .tag-gold { background: rgba(245,200,66,0.15); color: var(--gold); }
+    .tag-pink { background: rgba(244,114,182,0.15); color: var(--pink); }
+    .tag-orange { background: rgba(251,146,60,0.15); color: var(--orange); }
+
+    .card-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+
+    .card-desc {
+      font-size: 15px;
+      color: var(--text2);
+      line-height: 1.6;
+      font-weight: 300;
+    }
+
+    /* Mock UI elements inside cards */
+    .mock-ui {
+      margin-top: 24px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+    }
+
+    .mock-chat {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .mock-msg {
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      line-height: 1.5;
+      max-width: 85%;
+    }
+
+    .mock-msg.user {
+      background: var(--accent);
+      color: white;
+      align-self: flex-end;
+    }
+
+    .mock-msg.ai {
+      background: var(--surface2);
+      color: var(--text2);
+      align-self: flex-start;
+    }
+
+    .mock-progress {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .progress-item {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: var(--border);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 3px;
+      transition: width 1s ease;
+    }
+
+    .fill-green { background: var(--green); }
+    .fill-purple { background: var(--accent); }
+    .fill-gold { background: var(--gold); }
+    .fill-pink { background: var(--pink); }
+
+    .mock-hustle-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hustle-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: var(--surface2);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+
+    .hustle-rev {
+      color: var(--green);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+    }
+
+    /* PRICING SECTION */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 60px;
+    }
+
+    .pricing-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 36px;
+      position: relative;
+      transition: all 0.3s;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--accent);
+      background: linear-gradient(180deg, rgba(124,111,255,0.08), var(--surface));
+    }
+
+    .pricing-card.featured::before {
+      content: 'MOST POPULAR';
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--accent);
+      color: white;
+      font-size: 11px;
+      font-family: 'JetBrains Mono', monospace;
+      padding: 4px 14px;
+      border-radius: 100px;
+      letter-spacing: 1px;
+    }
+
+    .plan-name {
+      font-family: 'Syne', sans-serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .plan-price {
+      font-family: 'Syne', sans-serif;
+      font-size: 52px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+
+    .plan-price sup {
+      font-size: 22px;
+      font-weight: 500;
+      vertical-align: top;
+      margin-top: 12px;
+      display: inline-block;
+    }
+
+    .plan-period {
+      font-size: 14px;
+      color: var(--text3);
+      margin-bottom: 28px;
+    }
+
+    .plan-features {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .plan-features li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 14px;
+      color: var(--text2);
+    }
+
+    .plan-features li .check {
+      color: var(--green);
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    .plan-features li .x {
+      color: var(--text3);
+      font-size: 16px;
+      flex-shrink: 0;
+    }
+
+    /* TESTIMONIALS */
+    .testimonials {
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 80px 24px;
+    }
+
+    .testimonials-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      margin-top: 48px;
+    }
+
+    .testimonial-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      transition: all 0.3s;
+    }
+
+    .testimonial-card:hover {
+      border-color: var(--border2);
+      transform: translateY(-2px);
+    }
+
+    .stars {
+      color: var(--gold);
+      font-size: 14px;
+      margin-bottom: 14px;
+    }
+
+    .testimonial-text {
+      font-size: 15px;
+      color: var(--text2);
+      line-height: 1.7;
+      margin-bottom: 20px;
+      font-weight: 300;
+      font-style: italic;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .author-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--accent), var(--pink));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .author-name {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .author-role {
+      font-size: 12px;
+      color: var(--text3);
+    }
+
+    /* STATS STRIP */
+    .stats-strip {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 48px 24px;
+    }
+
+    .stats-inner {
+      max-width: 1000px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 40px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-family: 'Syne', sans-serif;
+      font-size: 48px;
+      font-weight: 800;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, var(--accent2), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 13px;
+      color: var(--text3);
+      margin-top: 4px;
+    }
+
+    /* CTA SECTION */
+    .cta-section {
+      padding: 120px 24px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .cta-section .orb {
+      opacity: 0.08;
+    }
+
+    .cta-section h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(36px, 5vw, 72px);
+      font-weight: 800;
+      letter-spacing: -2px;
+      line-height: 1.1;
+      margin-bottom: 20px;
+    }
+
+    .cta-section p {
+      font-size: 18px;
+      color: var(--text2);
+      margin-bottom: 40px;
+      font-weight: 300;
+    }
+
+    /* FOOTER */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 48px 40px 32px;
+    }
+
+    .footer-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .footer-brand p {
+      font-size: 14px;
+      color: var(--text3);
+      margin-top: 8px;
+      max-width: 260px;
+      line-height: 1.6;
+    }
+
+    .footer-links {
+      display: flex;
+      gap: 60px;
+    }
+
+    .footer-col h4 {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text2);
+    }
+
+    .footer-col ul {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .footer-col a {
+      font-size: 13px;
+      color: var(--text3);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+
+    .footer-col a:hover { color: var(--text2); }
+
+    .footer-bottom {
+      max-width: 1200px;
+      margin: 32px auto 0;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--text3);
+    }
+
+    /* Scroll reveal animation */
+    .reveal {
+      opacity: 0;
+      transform: translateY(32px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      nav { padding: 0 20px; }
+      .nav-links { display: none; }
+      .bento-grid { grid-template-columns: 1fr; }
+      .bento-large { grid-column: span 1; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .testimonials-grid { grid-template-columns: 1fr; }
+      .stats-inner { grid-template-columns: repeat(2, 1fr); }
+      .footer-inner { flex-direction: column; }
+      .footer-links { flex-direction: column; gap: 32px; }
+    }
+
+    /* Typing cursor */
+    .cursor {
+      display: inline-block;
+      width: 3px;
+      height: 1.1em;
+      background: var(--accent);
+      vertical-align: bottom;
+      animation: blink 1s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="logo">
+    <div class="logo-mark">⚡</div>
+    NEXORA
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#pricing">Pricing</a></li>
+    <li><a href="#community">Community</a></li>
+    <li><a href="#ai-tools">AI Tools</a></li>
+  </ul>
+  <div class="nav-cta">
+    <a href="/sign-in" class="btn btn-ghost">Sign in</a>
+    <a href="/sign-up" class="btn btn-primary">Start free →</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-badge">
+    <div class="badge-dot"></div>
+    Now with Claude & GPT-4o AI — 50,000+ builders using NEXORA
+  </div>
+
+  <h1>
+    Your AI-Powered<br>
+    <span class="gradient-text">Life Operating System</span>
+  </h1>
+
+  <p>
+    Build side hustles, track goals, make money online, and unlock your 
+    full potential — all powered by cutting-edge AI.
+  </p>
+
+  <div class="hero-cta">
+    <a href="/sign-up" class="btn btn-primary btn-large">
+      Start for free — no card needed
+    </a>
+    <a href="#features" class="btn btn-ghost btn-large">
+      See how it works ↓
+    </a>
+  </div>
+
+  <p class="hero-note">Free forever · No credit card · 2-minute setup</p>
+
+  <div class="social-proof">
+    <div class="avatars">
+      <div class="avatar">👩‍💻</div>
+      <div class="avatar">👨‍🚀</div>
+      <div class="avatar">👩‍🎨</div>
+      <div class="avatar">🧑‍💼</div>
+      <div class="avatar">👩‍🔬</div>
+    </div>
+    <div class="social-count">
+      <strong>50,000+</strong> ambitious builders already leveling up
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip">
+  <div class="stats-inner reveal">
+    <div>
+      <div class="stat-value">$2.4M</div>
+      <div class="stat-label">Revenue generated by users</div>
+    </div>
+    <div>
+      <div class="stat-value">127K</div>
+      <div class="stat-label">Goals completed</div>
+    </div>
+    <div>
+      <div class="stat-value">98%</div>
+      <div class="stat-label">User satisfaction</div>
+    </div>
+    <div>
+      <div class="stat-value">50K+</div>
+      <div class="stat-label">Active members</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES BENTO GRID -->
+<section id="features">
+  <span class="section-label reveal">// what nexora does</span>
+  <h2 class="section-title reveal">Everything you need<br>to build your dream life</h2>
+  <p class="section-sub reveal">Six powerful modules, one unified platform. Each one powered by AI and designed to drive real results.</p>
+
+  <div class="bento-grid reveal">
+
+    <!-- AI Tools - Large Card -->
+    <div class="bento-card bento-large">
+      <span class="card-tag tag-purple">AI TOOLS</span>
+      <span class="card-icon">🤖</span>
+      <div class="card-title">Ask AI. Get Results.</div>
+      <p class="card-desc">Six specialized AI assistants — life coach, content writer, business strategist, hustle coach, and more. All trained to help you win.</p>
+      <div class="mock-ui mock-chat">
+        <div class="mock-msg user">I want to make $5k/month online. Where do I start?</div>
+        <div class="mock-msg ai">Based on your skills in design, here are 3 high-ROI paths: (1) Premium Figma templates on Gumroad — $2k/mo potential in 60 days. (2) UI audit consultations at $500/client. (3) Build a no-code tool and sell lifetime deals on AppSumo...</div>
+      </div>
+    </div>
+
+    <!-- Goals -->
+    <div class="bento-card">
+      <span class="card-tag tag-green">GOALS</span>
+      <span class="card-icon">🎯</span>
+      <div class="card-title">Goal Tracking</div>
+      <p class="card-desc">Set ambitious targets. Track progress. Get AI-powered milestone suggestions.</p>
+      <div class="mock-ui mock-progress">
+        <div class="progress-item">
+          <div class="progress-label"><span>💰 $10k MRR</span><span style="color:#34d399">68%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-green" style="width:68%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>📚 Read 24 books</span><span style="color:#a78bfa">41%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-purple" style="width:41%"></div></div>
+        </div>
+        <div class="progress-item">
+          <div class="progress-label"><span>🏃 Run 500 miles</span><span style="color:#f5c842">83%</span></div>
+          <div class="progress-bar"><div class="progress-fill fill-gold" style="width:83%"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Side Hustles - Tall -->
+    <div class="bento-card bento-tall">
+      <span class="card-tag tag-gold">HUSTLE BUILDER</span>
+      <span class="card-icon">⚡</span>
+      <div class="card-title">Build & Track Side Hustles</div>
+      <p class="card-desc">From idea to income. Track revenue, manage tasks, and get AI roadmaps for every hustle.</p>
+      <div class="mock-ui mock-hustle-list">
+        <div class="hustle-item">
+          <span>🎨 Figma Templates</span>
+          <span class="hustle-rev">+$1,240/mo</span>
+        </div>
+        <div class="hustle-item">
+          <span>✍️ Newsletter</span>
+          <span class="hustle-rev">+$680/mo</span>
+        </div>
+        <div class="hustle-item">
+          <span>📱 iOS App</span>
+          <span class="hustle-rev">+$340/mo</span>
+        </div>
+        <div class="hustle-item">
+          <span>🎓 Notion Course</span>
+          <span class="hustle-rev">Starting...</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Habits -->
+    <div class="bento-card">
+      <span class="card-tag tag-pink">HABITS</span>
+      <span class="card-icon">🔥</span>
+      <div class="card-title">Habit Streaks</div>
+      <p class="card-desc">Build the daily routines that compound into extraordinary results.</p>
+    </div>
+
+    <!-- Marketplace -->
+    <div class="bento-card">
+      <span class="card-tag tag-green">MARKETPLACE</span>
+      <span class="card-icon">🛒</span>
+      <div class="card-title">Sell Digital Products</div>
+      <p class="card-desc">Upload once. Sell forever. Built-in Stripe payments, instant delivery, and analytics.</p>
+    </div>
+
+    <!-- Community - Large -->
+    <div class="bento-card bento-large">
+      <span class="card-tag tag-orange">COMMUNITY</span>
+      <span class="card-icon">🌐</span>
+      <div class="card-title">Join 50,000 Builders</div>
+      <p class="card-desc">Connect with ambitious people on the same journey. Share wins, get accountability, find collaborators, and grow together.</p>
+    </div>
+
+  </div>
+</section>
+
+<!-- PRICING -->
+<section id="pricing">
+  <span class="section-label reveal">// pricing</span>
+  <h2 class="section-title reveal">Simple, transparent pricing</h2>
+  <p class="section-sub reveal">Start free. Upgrade when you're ready to go all-in.</p>
+
+  <div class="pricing-grid reveal">
+
+    <!-- Free -->
+    <div class="pricing-card">
+      <div class="plan-name">Free</div>
+      <div class="plan-price"><sup>$</sup>0</div>
+      <div class="plan-period">forever free</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> 3 active goals</li>
+        <li><span class="check">✓</span> 5 habits</li>
+        <li><span class="check">✓</span> 10 AI messages/day</li>
+        <li><span class="check">✓</span> Browse marketplace</li>
+        <li><span class="x">✗</span> <span style="color:var(--text3)">AI tools</span></li>
+        <li><span class="x">✗</span> <span style="color:var(--text3)">Sell products</span></li>
+      </ul>
+      <a href="/sign-up" class="btn btn-ghost" style="width:100%;justify-content:center;border:1px solid var(--border2);">
+        Get started free
+      </a>
+    </div>
+
+    <!-- Pro - Featured -->
+    <div class="pricing-card featured">
+      <div class="plan-name">Pro</div>
+      <div class="plan-price"><sup>$</sup>19</div>
+      <div class="plan-period">per month · billed monthly</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Unlimited goals & habits</li>
+        <li><span class="check">✓</span> 500 AI messages/day</li>
+        <li><span class="check">✓</span> All 6 AI tools</li>
+        <li><span class="check">✓</span> Sell 1 digital product</li>
+        <li><span class="check">✓</span> Community access</li>
+        <li><span class="check">✓</span> Side hustle builder</li>
+      </ul>
+      <a href="/sign-up?plan=pro" class="btn btn-primary" style="width:100%;justify-content:center;">
+        Start Pro — $19/mo
+      </a>
+    </div>
+
+    <!-- Elite -->
+    <div class="pricing-card">
+      <div class="plan-name">Elite</div>
+      <div class="plan-price"><sup>$</sup>49</div>
+      <div class="plan-period">per month · everything unlocked</div>
+      <ul class="plan-features">
+        <li><span class="check">✓</span> Everything in Pro</li>
+        <li><span class="check">✓</span> Unlimited AI messages</li>
+        <li><span class="check">✓</span> Sell unlimited products</li>
+        <li><span class="check">✓</span> GPT-4o + Claude Opus</li>
+        <li><span class="check">✓</span> AI coaching sessions</li>
+        <li><span class="check">✓</span> Analytics dashboard</li>
+      </ul>
+      <a href="/sign-up?plan=elite" class="btn btn-gold" style="width:100%;justify-content:center;">
+        Go Elite — $49/mo
+      </a>
+    </div>
+
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<div class="testimonials">
+  <div class="testimonials-inner">
+    <span class="section-label reveal">// real results</span>
+    <h2 class="section-title reveal">What builders are saying</h2>
+    <div class="testimonials-grid reveal">
+
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"I went from 0 to $3,200/month in 90 days using the Hustle Coach AI. It gave me a complete roadmap for selling Notion templates and I just executed it."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">🧑‍💻</div>
+          <div>
+            <div class="author-name">Marcus T.</div>
+            <div class="author-role">Notion Template Creator · $3.2k/mo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"The Life Coach AI helped me quit my job and start freelancing. I'm now making 2x my old salary working 30 hours a week. The goal tracking keeps me accountable."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👩‍🎨</div>
+          <div>
+            <div class="author-name">Priya K.</div>
+            <div class="author-role">Freelance Designer · $8k/mo</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="testimonial-card">
+        <div class="stars">★★★★★</div>
+        <p class="testimonial-text">"NEXORA is like having a startup co-founder, therapist, and coach in one. The AI tools are insane — I've written 3 months of content in one week."</p>
+        <div class="testimonial-author">
+          <div class="author-avatar">👨‍🚀</div>
+          <div>
+            <div class="author-name">Alex R.</div>
+            <div class="author-role">Newsletter Creator · 12k subscribers</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CTA SECTION -->
+<div class="cta-section">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <h2 class="reveal">Ready to build<br><span class="gradient-text">your dream life?</span></h2>
+  <p class="reveal">Join 50,000 builders who are already making it happen.</p>
+  <a href="/sign-up" class="btn btn-primary btn-large reveal">
+    Start for free today →
+  </a>
+  <p class="hero-note reveal" style="margin-top:16px">No credit card · Setup in 2 minutes · Cancel anytime</p>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <a href="/" class="logo" style="font-size:18px">
+        <div class="logo-mark">⚡</div>
+        NEXORA
+      </a>
+      <p>Your AI-powered life operating system. Build wealth, build habits, build your future.</p>
+    </div>
+    <div class="footer-links">
+      <div class="footer-col">
+        <h4>Product</h4>
+        <ul>
+          <li><a href="#">AI Tools</a></li>
+          <li><a href="#">Goal Tracker</a></li>
+          <li><a href="#">Hustle Builder</a></li>
+          <li><a href="#">Marketplace</a></li>
+          <li><a href="#">Community</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Careers</a></li>
+          <li><a href="#">Press</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Legal</h4>
+        <ul>
+          <li><a href="#">Privacy</a></li>
+          <li><a href="#">Terms</a></li>
+          <li><a href="#">Security</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 NEXORA. All rights reserved.</span>
+    <span>Built with ⚡ for ambitious humans</span>
+  </div>
+</footer>
+
+<script>
+  // Scroll reveal
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => {
+          entry.target.classList.add('visible');
+        }, i * 80);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1 });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // Animate progress bars when visible
+  const progressFills = document.querySelectorAll('.progress-fill');
+  const progObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const fill = entry.target;
+        const width = fill.style.width;
+        fill.style.width = '0%';
+        setTimeout(() => { fill.style.width = width; }, 200);
+        progObserver.unobserve(fill);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  progressFills.forEach(el => progObserver.observe(el));
+
+  // Smooth counter animation for stats
+  function animateCounter(el, target, suffix = '') {
+    let start = 0;
+    const duration = 2000;
+    const step = target / (duration / 16);
+    const timer = setInterval(() => {
+      start += step;
+      if (start >= target) {
+        start = target;
+        clearInterval(timer);
+      }
+      el.textContent = (suffix === 'K+' || suffix === 'M')
+        ? (start / (suffix === 'M' ? 1000000 : 1000)).toFixed(1) + suffix
+        : Math.floor(start) + suffix;
+    }, 16);
+  }
+</script>
+
+</body>
+</html>
